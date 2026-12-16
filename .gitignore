@@ -24,8 +24,6 @@ __pycache__/
 *.zip
 *.log
 
-# Local spatial database
-*.gpkg
 
 # Operating system files
 .DS_Store
