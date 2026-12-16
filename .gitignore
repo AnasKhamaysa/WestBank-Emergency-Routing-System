@@ -1,0 +1,32 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Temporary database files
+*.gpkg-shm
+*.gpkg-wal
+*.gpkg-journal
+
+# Archives and logs
+*.zip
+*.log
+
+# Local spatial database
+*.gpkg
+
+# Operating system files
+.DS_Store
+Thumbs.db
