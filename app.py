@@ -2,11 +2,15 @@
 from pathlib import Path
 from functools import lru_cache
 from threading import Lock
-import json
 import math
-import geopandas as gpd
-from flask import Flask, jsonify, request, send_from_directory
-from routing_v2 import RoutingEngine, Location
+import json
+from contextlib import closing
+from pyproj import Transformer
+from shapely import force_2d
+from shapely.geometry import mapping
+from shapely.ops import transform
+from flask import Flask, Response, jsonify, request, send_from_directory
+from routing_v2 import RoutingEngine, Location, connect, gpkg_geometry
 # Application configuration and local database path.
 ROOT = Path(__file__).resolve().parent
 DB = ROOT / 'WestBank_v2.gpkg'
@@ -31,30 +35,69 @@ def assets(name):
         return ('', 404)
     return send_from_directory(ROOT, name)
 
-# Prepare and cache the study layers as WGS 84 GeoJSON.
+# Transform individual geometries rather than loading entire GeoDataFrames.
+to_ll = Transformer.from_crs(32636, 4326, always_xy=True)
+to_xy = Transformer.from_crs(4326, 32636, always_xy=True)
+
+
+def make_feature(row, fields):
+    blob, *values = row
+    geometry = gpkg_geometry(blob)
+    return {'type': 'Feature', 'properties': dict(zip(fields, values)),
+            'geometry': mapping(transform(to_ll.transform, force_2d(geometry)))
+            if geometry is not None else None}
+
+
+def feature_collection(rows, fields):
+    return {'type': 'FeatureCollection', 'features': [make_feature(r, fields) for r in rows]}
+
+
+# Cache only small study layers, preserving their existing public schema.
 @lru_cache(maxsize=1)
 def layers():
-    # Expose only attributes required for the academic map.
     out = {}
-    for key, layer, fields in [('boundary', 'West_Bank', ['NAME_1']),
-        ('regions', 'West_Bank_Cities', ['NAME_2']), ('facilities', 'All_Hospitals_2019_2026', ['Facility_N', 'Governorat', 'Emergency']),
-        ('closures', 'All_Closures_2025', ['name', 'Access', 'Delay_Min', 'Verified'])]:
-        frame = gpd.read_file(DB, layer=layer).to_crs(4326)
-        out[key] = json.loads(frame[fields + ['geometry']].to_json(drop_id=True))
+    with closing(connect(DB)) as db:
+        for key, layer, fields in [
+            ('boundary', 'West_Bank', ['NAME_1']),
+            ('regions', 'West_Bank_Cities', ['NAME_2']),
+            ('facilities', 'All_Hospitals_2019_2026', ['Facility_N', 'Governorat', 'Emergency']),
+            ('closures', 'All_Closures_2025', ['name', 'Access', 'Delay_Min', 'Verified'])]:
+            rows = db.execute(f'SELECT geom, {", ".join(fields)} FROM {layer} ORDER BY fid')
+            out[key] = feature_collection(rows, fields)
     return out
+
 
 @app.get('/api/layers')
 def get_layers():
-    return jsonify(layers())
+    with lock:
+        return jsonify(layers())
 
-# Read roads in the visible viewport using the spatial index.
+
+# Query the existing GeoPackage R-tree; read only the visible road attributes.
 def road_features(bounds):
-    from pyproj import Transformer
-    from shapely import force_2d
-    bbox = Transformer.from_crs(4326, 32636, always_xy=True).transform_bounds(*bounds)
-    frame = gpd.read_file(DB, layer='Roads_Final', bbox=bbox, columns=['fclass', 'name', 'Traffic_Pressure', 'Avg_Slope'])
-    frame.geometry = force_2d(frame.geometry.array)
-    return json.loads(frame.to_crs(4326).to_json(drop_id=True))
+    w, s, e, n = to_xy.transform_bounds(*bounds)
+    fields = ['fclass', 'name', 'Traffic_Pressure', 'Avg_Slope']
+    with closing(connect(DB)) as db:
+        rows = db.execute("""
+            SELECT r.geom, r.fclass, r.name, r.Traffic_Pressure, r.Avg_Slope
+            FROM rtree_Roads_Final_geom AS idx
+            JOIN Roads_Final AS r ON r.fid = idx.id
+            WHERE idx.minx <= ? AND idx.maxx >= ?
+              AND idx.miny <= ? AND idx.maxy >= ?
+            ORDER BY r.fid
+        """, (e, w, n, s))
+        # Encode one feature at a time to avoid retaining millions of coordinate
+        # objects and a second full JSON representation of a dense viewport.
+        payload = bytearray(b'{"type":"FeatureCollection","features":[')
+        first = True
+        for row in rows:
+            if not first:
+                payload.extend(b',')
+            first = False
+            payload.extend(json.dumps(make_feature(row, fields), separators=(',', ':'),
+                                      ensure_ascii=False, allow_nan=False).encode('utf-8'))
+        payload.extend(b']}')
+        return Response(bytes(payload), mimetype='application/json')
 
 # Validate viewport bounds before querying road geometry.
 @app.get('/api/roads')
@@ -66,7 +109,8 @@ def get_roads():
         w, s, e, n = bounds
         if not (33 <= w < e <= 37 and 30 <= s < n <= 34) or e - w > 0.4 or n - s > 0.4:
             raise ValueError('Zoom in to display roads')
-        return jsonify(road_features(bounds))
+        with lock:
+            return road_features(bounds)
     except (ValueError, KeyError) as exc:
         return (jsonify(error=str(exc)), 400)
 
@@ -102,7 +146,7 @@ def analyze():
         return (jsonify(error=str(exc)), 400)
 
 # Cache recent service-area scenarios for repeated requests.
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=1)
 def cached_service_area(breaks, mode, barriers):
     return engine().service_area(breaks, mode, barriers)
 
@@ -121,7 +165,7 @@ def service_area():
         # Serialize expensive graph operations to limit peak memory.
         with lock:
             result = cached_service_area(tuple(sorted(set(breaks))), mode, barriers)
-        return jsonify(result)
+            return jsonify(result)
     except (ValueError, TypeError) as exc:
         return (jsonify(error=str(exc)), 400)
 # Start the local development server.
