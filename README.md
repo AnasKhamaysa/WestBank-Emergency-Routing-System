@@ -8,6 +8,24 @@ CME434 Geographic Information Systems | Department of Computer Engineering | Kar
 
 **[Live WebGIS application](https://westbank-emergency-routing-system.onrender.com/)**
 
+## Project Team
+
+**Karabük University**
+
+| Student | Student ID |
+| --- | --- |
+| ANAS A A KHAMAYSA | 2210213581 |
+| ABDALJAWWAD M.A. TARADEH | 2210213586 |
+
+**Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
+
+## Academic Archive
+
+The project is archived on Zenodo, including its source code and spatial database.
+
+- Archived software (v1.0.0): [10.5281/zenodo.25338051](https://doi.org/10.5281/zenodo.25338051)
+- DOI for all versions: [10.5281/zenodo.25338050](https://doi.org/10.5281/zenodo.25338050)
+
 ## Project Overview
 
 The West Bank Emergency Routing System (WBERS) is an interactive geographic information system designed to analyze accessibility to emergency healthcare facilities. It combines a road network, hospital locations, historical road restrictions, traffic estimates, and terrain-related travel costs to identify suitable routes and evaluate the spatial distribution of healthcare accessibility.
@@ -190,24 +208,6 @@ The application was also tested for different impedance criteria, historical res
 - Historical road restriction data may not reflect current road conditions.
 - Hospital availability and emergency service capabilities are not independently verified in real time.
 - Service-area classifications represent sampled road accessibility; they do not establish population coverage or guaranteed access throughout a grid cell.
-
-## Project Team
-
-**Karabük University**
-
-| Student | Student ID |
-| --- | --- |
-| ANAS A A KHAMAYSA | 2210213581 |
-| ABDALJAWWAD M.A. TARADEH | 2210213586 |
-
-**Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
-
-## Academic Archive
-
-The project is archived on Zenodo, including its source code and spatial database.
-
-- Archived software (v1.0.0): [10.5281/zenodo.25338051](https://doi.org/10.5281/zenodo.25338051)
-- DOI for all versions: [10.5281/zenodo.25338050](https://doi.org/10.5281/zenodo.25338050)
 
 ## Acknowledgments
 
