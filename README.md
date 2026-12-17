@@ -1,19 +1,12 @@
 # WBERS — West Bank Emergency Routing System
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25338051.svg)](https://doi.org/10.5281/zenodo.25338051)
+
 **A WebGIS application for healthcare accessibility and emergency routing analysis in the West Bank.**
 
-GIS Research Project | Karabük University
+CME434 Geographic Information Systems | Department of Computer Engineering | Karabük University
 
-## Project Team
-
-**Karabük University**
-
-| Student | Student ID |
-| --- | --- |
-| ANAS A A KHAMAYSA | 2210213581 |
-| ABDALJAWWAD M.A. TARADEH | 2210213586 |
-
-**Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
+**[Live WebGIS application](https://westbank-emergency-routing-system.onrender.com/)**
 
 ## Project Overview
 
@@ -197,6 +190,24 @@ The application was also tested for different impedance criteria, historical res
 - Historical road restriction data may not reflect current road conditions.
 - Hospital availability and emergency service capabilities are not independently verified in real time.
 - Service-area classifications represent sampled road accessibility; they do not establish population coverage or guaranteed access throughout a grid cell.
+
+## Project Team
+
+**Karabük University**
+
+| Student | Student ID |
+| --- | --- |
+| ANAS A A KHAMAYSA | 2210213581 |
+| ABDALJAWWAD M.A. TARADEH | 2210213586 |
+
+**Supervisor:** Dr. Öğr. Üyesi Sohaib K. M. Abujayyab
+
+## Academic Archive
+
+The project is archived on Zenodo, including its source code and spatial database.
+
+- Archived software (v1.0.0): [10.5281/zenodo.25338051](https://doi.org/10.5281/zenodo.25338051)
+- DOI for all versions: [10.5281/zenodo.25338050](https://doi.org/10.5281/zenodo.25338050)
 
 ## Acknowledgments
 
