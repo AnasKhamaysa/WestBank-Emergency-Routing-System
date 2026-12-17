@@ -1,0 +1,36 @@
+
+{
+  "title": "West Bank Emergency Routing System (WBERS)",
+  "upload_type": "software",
+  "description": "A WebGIS application for healthcare accessibility and emergency routing analysis in the West Bank. The system incorporates road networks, traffic estimates, terrain-related travel costs, and historical road restrictions to perform Closest Facilities and Service Area analyses. Developed for CME434 Geographic Information Systems, Department of Computer Engineering, Karabuk University. Supervisor: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab.",
+  "creators": [
+    {
+      "name": "Khamaysa, Anas A A",
+      "affiliation": "Karabuk University"
+    },
+    {
+      "name": "Taradeh, Abdaljawwad M.A.",
+      "affiliation": "Karabuk University"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Abujayyab, Sohaib K. M.",
+      "affiliation": "Karabuk University",
+      "type": "Supervisor"
+    }
+  ],
+  "keywords": [
+    "GIS",
+    "WebGIS",
+    "Network Analysis",
+    "Emergency Routing",
+    "Closest Facilities",
+    "Service Area",
+    "Healthcare Accessibility",
+    "West Bank"
+  ],
+  "version": "1.0.0",
+  "language": "eng",
+  "access_right": "open"
+}
